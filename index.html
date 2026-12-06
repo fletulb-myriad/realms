@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Realms – Prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="46"/></filter>
+</svg>
+
+<div id="scroller"></div>
+
+<div id="stage">
+  <div id="bg"></div>
+  <div class="layer" id="r3"></div>
+  <div class="layer" id="clouds"></div>
+  <div class="layer" id="r2"></div>
+  <div class="layer" id="r1"></div>
+</div>
+
+<div id="title"></div>
+<nav id="hud" aria-label="Realms"></nav>
+<div id="hint">Scrolle nach unten, um tiefer zu gehen</div>
+<aside id="panel" role="dialog" aria-live="polite"><button id="close" aria-label="Schließen">×</button><h2></h2><p class="realm"></p><p class="txt"></p></aside>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
