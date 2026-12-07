@@ -25,10 +25,10 @@ function buildRealm(R,idx){
       h+=`<g ${at} style="filter:drop-shadow(0 40px 28px rgba(20,40,80,.35))"><g filter="url(#rough)">${paths}</g><text x="${g.x}" y="${g.y+10}">${g.n}</text></g>`;
     }
   });
-  const m=MAPS[R.id]||"",set=[1024,2048].map(w=>`${m.replace(".webp","-"+w+".webp")} ${w}w`).concat(`${m} 4096w`).join(", ");
-  const img=R.map?`<img src="${m}" srcset="${set}" sizes="min(100vw,119vh)" alt="" draggable="false" decoding="async">`:"";
-  const svg=R.map?h:`<g transform="translate(0,354) scale(3.4133)">${h}</g>`;
-  document.getElementById(R.id).insertAdjacentHTML("beforeend",`<div class="world">${img}<svg viewBox="0 0 4096 3428">${svg}</svg></div>`);
+  const m=MAPS[R.id]||"",set=`${m.replace(".webp","-1024.webp")} 1024w, ${m} 2048w`;
+  const img=R.map?`<img src="${m}" srcset="${set}" sizes="min(100vw,51.2vh)" alt="" draggable="false" decoding="async">`:"";
+  const svg=R.map?`<g transform="translate(0,2274)">${h}</g>`:`<g transform="translate(0,354) scale(3.4133)">${h}</g>`;
+  document.getElementById(R.id).insertAdjacentHTML("beforeend",`<div class="world">${img}<svg viewBox="0 0 4096 8000">${svg}</svg></div>`);
 }
 REALMS.forEach(buildRealm);
 
