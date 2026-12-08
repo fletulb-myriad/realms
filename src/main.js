@@ -1,7 +1,9 @@
 import "./style.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { REALMS, MAPS } from "./realms.js";
+import { SHAPES } from "./realm3-shapes.js";
 const HUD_TOTAL = 9; // Realms I bis IX
 
 /* ---- Platzhalter-Karten per Zufall zeichnen ---- */
@@ -14,10 +16,16 @@ function blob(cx,cy,r,rand,n=14){
 }
 function buildRealm(R,idx){
   const rand=rng(R.seed||1);let h="";
-  R.regions.forEach((g,j)=>{
+  // Länder mit Shape: große zuerst, damit kleine darüberliegen und anklickbar bleiben
+  const order=R.regions.map((g,j)=>[g,j]).sort((a,b)=>((SHAPES[b[0].id]||{}).area||0)-((SHAPES[a[0].id]||{}).area||0));
+  order.forEach(([g,j])=>{
     const at=`class="region" data-r="${idx}" data-k="${j}" tabindex="0" role="button" aria-label="${g.n}"`;
-    if(R.map){
-      h+=`<g ${at}><ellipse class="hit" cx="${g.x}" cy="${g.y}" rx="${g.rx}" ry="${g.ry}"/><text x="${g.x}" y="${g.y+25}">${g.n}</text></g>`;
+    const sh=SHAPES[g.id];
+    if(sh){
+      const fs=g.fs||Math.round(Math.min(100,Math.max(42,3.6*sh.r/g.n.length)));
+      h+=`<g ${at}><path class="shape" d="${sh.d}" fill="${sh.fill}" fill-rule="evenodd"/><text x="${g.lx??sh.lx}" y="${g.ly??sh.ly}" dy=".35em" style="--fs:${fs}">${g.n}</text></g>`;
+    }else if(R.map){
+      h+=`<g ${at} transform="translate(0,2274)"><ellipse class="hit" cx="${g.x}" cy="${g.y}" rx="${g.rx}" ry="${g.ry}"/><text x="${g.x}" y="${g.y+25}">${g.n}</text></g>`;
     }else{
       const col=R.colors[j%R.colors.length];
       let paths=`<path class="land" d="${blob(g.x,g.y,g.r,rand)}" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
@@ -26,8 +34,8 @@ function buildRealm(R,idx){
     }
   });
   const m=MAPS[R.id]||"",set=`${m.replace(".webp","-1024.webp")} 1024w, ${m} 2048w`;
-  const img=R.map?`<img src="${m}" srcset="${set}" sizes="min(100vw,51.2vh)" alt="" draggable="false" decoding="async">`:"";
-  const svg=R.map?`<g transform="translate(0,2274)">${h}</g>`:`<g transform="translate(0,354) scale(3.4133)">${h}</g>`;
+  const img=R.map?`<img src="${m}" srcset="${set}" sizes="min(100vw,119.5vh)" alt="" draggable="false" decoding="async">`:"";
+  const svg=R.map?h:`<g transform="translate(0,354) scale(3.4133)">${h}</g>`;
   document.getElementById(R.id).insertAdjacentHTML("beforeend",`<div class="world">${img}<svg viewBox="0 0 4096 8000">${svg}</svg></div>`);
 }
 REALMS.forEach(buildRealm);
@@ -36,11 +44,16 @@ REALMS.forEach(buildRealm);
 const ROM=["I","II","III","IV","V","VI","VII","VIII","IX"],hud=document.getElementById("hud");
 ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
   if(i>=REALMS.length){b.className="off";b.title="Noch nicht gebaut";b.disabled=true}
-  else b.onclick=()=>goTo(i);
+  else{
+    let sx=0,sy=0,t0=0; // pointerup statt nur click: zuverlässiger auf Touch-Geräten mit normalizeScroll
+    b.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});
+    b.addEventListener("pointerup",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)<10){t0=performance.now();goTo(i)}});
+    b.addEventListener("click",()=>{if(performance.now()-t0>600)goTo(i)}); // z. B. Tastatur
+  }
   hud.appendChild(b)});
 
 /* ---- Scroll-Animation ---- */
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger,ScrollToPlugin);
   ScrollTrigger.config({ignoreMobileResize:true});
   if(ScrollTrigger.isTouch) ScrollTrigger.normalizeScroll(true); // verhindert das Ein-/Ausblenden der Safari-Leisten beim Scrollen
   const T_STOPS=[0,2.2,6]; // Zeitpunkt, an dem jeder Realm voll sichtbar ist
@@ -63,12 +76,12 @@ ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
     .to({},{duration:1.2},4.8)
     .to("#hint",{opacity:0,duration:.25},0);
   window.goTo=i=>{const st=tl.scrollTrigger;
-    window.scrollTo({top:st.start+(st.end-st.start)*T_STOPS[i]/6,behavior:"smooth"})};
+    gsap.to(window,{scrollTo:{y:st.start+(st.end-st.start)*T_STOPS[i]/6,autoKill:true},duration:1.4,ease:"power2.inOut",overwrite:true})};
   var lastCur=-1,lastAct=-2;
   function update(t){
     paintBg(t);
     const cur=t<1?0:t<2.35?1:2;
-    const act=t<.7?0:t>4.8?2:-1;
+    const act=t<.7?0:t>3.4?2:-1;
     if(cur!==lastCur){lastCur=cur;const R=REALMS[cur];
       document.getElementById("title").innerHTML=`Realm ${R.num} – ${R.name}<small>${R.sub}</small>`;
       [...hud.children].forEach((b,i)=>b.classList.toggle("cur",i===cur))}
@@ -83,10 +96,14 @@ const panel=document.getElementById("panel");
 function openRegion(el){
   document.querySelectorAll(".region.sel").forEach(e=>e.classList.remove("sel"));
   el.classList.add("sel");
+  el.parentNode.appendChild(el); // ausgewähltes Land nach oben legen
+  el.focus({preventScroll:true});
   const R=REALMS[+el.dataset.r],g=R.regions[+el.dataset.k];
   panel.querySelector("h2").textContent=g.n;
   panel.querySelector(".realm").textContent=`Realm ${R.num} – ${R.name}`;
-  panel.querySelector(".txt").textContent=g.t;
+  panel.querySelector(".txt").textContent=g.t||"";
+  const lo=panel.querySelector(".lore");
+  if(g.lore){lo.href=g.lore;lo.hidden=false}else{lo.hidden=true;lo.removeAttribute("href")}
   panel.classList.add("open");
 }
 function closePanel(){panel.classList.remove("open");document.querySelectorAll(".region.sel").forEach(e=>e.classList.remove("sel"))}

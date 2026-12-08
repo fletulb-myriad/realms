@@ -10,5 +10,13 @@ export const REALMS = [
   {id:"r2", num:"II", name:"The Exile", sub:"-",
    regions:[]},
   {id:"r3", num:"III", name:"The Former Ligurian Empire", sub:"-", map:true,
-   regions:[]}
+   regions:[
+    {n:"Gondoa", id:"gondoa", t:"", lore:""},
+    {n:"Graal", id:"graal", t:"", lore:""},
+    {n:"Greater Adria", id:"greater_adria", t:"", lore:""},
+    {n:"Liguria", id:"liguria", t:"", lore:""},
+    {n:"Novaligure", id:"novaligure", t:"", lore:""},
+    {n:"Occitania Magna", id:"occitania_magna", t:"", lore:""},
+    {n:"Vacantii", id:"vacantii", t:"", lore:""},
+    {n:"X", id:"x", t:"", lore:""}]}
 ];
