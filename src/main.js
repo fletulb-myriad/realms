@@ -34,7 +34,8 @@ function buildRealm(R,idx){
     }
   });
   const m=MAPS[R.id]||"",set=`${m.replace(".webp","-1024.webp")} 1024w, ${m} 2048w`;
-  const img=R.map?`<img src="${m}" srcset="${set}" sizes="min(100vw,119.5vh)" alt="" draggable="false" decoding="async">`:"";
+  const big=m.replace(".webp","-3072.webp"); // größere Version nur für große Bildschirme mit Maus
+  const img=R.map?`<picture><source media="(min-width:1100px) and (hover:hover)" srcset="${big}"><img src="${m}" srcset="${set}" sizes="min(100vw,160vh)" alt="" draggable="false" decoding="async"></picture>`:"";
   const svg=R.map?h:`<g transform="translate(0,354) scale(3.4133)">${h}</g>`;
   document.getElementById(R.id).insertAdjacentHTML("beforeend",`<div class="world">${img}<svg viewBox="0 0 4096 8000">${svg}</svg></div>`);
 }
@@ -73,6 +74,8 @@ ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
     .fromTo("#r2",{autoAlpha:0,yPercent:12},{autoAlpha:1,yPercent:0,duration:1},.5)
     .fromTo("#r3",{autoAlpha:0},{autoAlpha:1,duration:1.7},1.5)
     .to("#r2",{autoAlpha:0,yPercent:-12,duration:.8},3.8)
+    .fromTo("#r3 .shape",{opacity:.55},{opacity:1,duration:1.2},3.4)
+    .fromTo("#r3 .region text",{opacity:0},{opacity:1,duration:.8},3.8)
     .to({},{duration:1.2},4.8)
     .to("#hint",{opacity:0,duration:.25},0);
   window.goTo=i=>{const st=tl.scrollTrigger;
@@ -80,7 +83,7 @@ ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
   var lastCur=-1,lastAct=-2;
   function update(t){
     paintBg(t);
-    const cur=t<1?0:t<2.35?1:2;
+    const cur=t<1?0:t<4.2?1:2;
     const act=t<.7?0:t>3.4?2:-1;
     if(cur!==lastCur){lastCur=cur;const R=REALMS[cur];
       document.getElementById("title").innerHTML=`Realm ${R.num} – ${R.name}<small>${R.sub}</small>`;
