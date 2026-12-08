@@ -1,6 +1,8 @@
 :root{
   --page:#e9e2d3; --ui:rgba(250,246,238,.92); --ink:#2a2118; --ink-soft:#6b5d4b; --line:rgba(42,33,24,.25);
   --font:"IM Fell DW Pica",Georgia,"Times New Roman",serif;
+  --frame-bg:#c4b097; /* Farbfläche links und rechts neben den Ornamenten (#C1B19A aus Procreate, nach sRGB umgerechnet) */
+  --world-w:min(100vw,calc(100svh*var(--map-fit)));
   --map-fit:1.6; /* Kartenbreite im Verhältnis zur Bildschirmhöhe: größer = mehr Zoom am PC */
   box-sizing:border-box;
 }
@@ -18,6 +20,16 @@ body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:1
 .world{position:absolute;left:50%;top:50vh;top:50svh;transform:translate(-50%,-49.85%);width:min(100vw,calc(100vh*var(--map-fit)));width:min(100vw,calc(100svh*var(--map-fit)));aspect-ratio:4096/8000}
 .world img,.world svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
 #r1 .world::before{content:"";position:absolute;left:-100vw;right:-100vw;bottom:calc(100% - 1px);height:100vh;background:#dbd6c6;pointer-events:none}
+/* Rahmen: Ornament-Leisten am Kartenrand, außerhalb davon (breite Bildschirme) Farbflächen */
+#frame{position:absolute;inset:0;z-index:5;pointer-events:none}
+#frame i{display:block;position:absolute;top:0;bottom:0}
+#frame .side{width:max(0px,calc((100% - var(--world-w))/2));background:var(--frame-bg)}
+#frame .side.l{left:0}
+#frame .side.r{right:0}
+#frame .strips{position:absolute;top:0;bottom:0;left:50%;width:var(--world-w);transform:translateX(-50%)}
+#frame .strip{width:3.833%;background-repeat:repeat-y;background-size:100% auto}
+#frame .strip.l{left:0;background-image:url(/ornaments/strip-left.webp)}
+#frame .strip.r{right:0;background-image:url(/ornaments/strip-right.webp)}
 .hit{fill:rgba(255,255,255,0);transition:fill .25s}
 .region:hover .hit{fill:rgba(255,255,255,.18)}
 .region.sel .hit{fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:6}
