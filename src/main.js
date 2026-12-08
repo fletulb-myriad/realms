@@ -59,7 +59,7 @@ ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
   if(ScrollTrigger.isTouch) ScrollTrigger.normalizeScroll(true); // verhindert das Ein-/Ausblenden der Safari-Leisten beim Scrollen
   const T_STOPS=[0,2.2,6]; // Zeitpunkt, an dem jeder Realm voll sichtbar ist
   /* Ein durchgehender Hintergrund (Meer, dunkle Tiefe, Blaugrau): Farbstopps je Scroll-Position */
-  const BG=[[0,["#2a6f9a","#123552"]],[.5,["#2a6f9a","#123552"]],[1.5,["#16363a","#07131a"]],[3.6,["#16363a","#07131a"]],[4.8,["#86b1c6","#6f9bb1"]],[6,["#86b1c6","#6f9bb1"]]];
+  const BG=[[0,["#2a6f9a","#123552"]],[1.1,["#2a6f9a","#123552"]],[2.1,["#16363a","#07131a"]],[3.6,["#16363a","#07131a"]],[4.8,["#86b1c6","#6f9bb1"]],[6,["#86b1c6","#6f9bb1"]]];
   const bgEl=document.getElementById("bg");
   function paintBg(t){
     let i=0;while(i<BG.length-2&&t>BG[i+1][0])i++;
@@ -69,10 +69,11 @@ ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
   }
   const tl=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:"#scroller",start:"top top",end:"bottom bottom",scrub:.8,
     onUpdate:s=>update(s.progress*6)}});
-  /* Realm I → II: Überblendung mit Aufwärtsbewegung. Realm III blendet fixiert ein, Realm II blendet spät aus und driftet dabei nach oben */
-  tl.to("#r1",{autoAlpha:0,yPercent:-12,duration:1},.5)
-    .fromTo("#r2",{autoAlpha:0,yPercent:12},{autoAlpha:1,yPercent:0,duration:1},.5)
-    .fromTo("#r3",{autoAlpha:0},{autoAlpha:1,duration:1.7},1.5)
+  /* Realm III scheint zuerst blass durch Realm I (Andeutung der ursprünglichen Landmasse). Danach: Realm I → II mit Aufwärtsbewegung, Realm III wird kräftiger, Realm II blendet spät aus und driftet dabei nach oben */
+  tl.fromTo("#r3",{autoAlpha:0},{autoAlpha:.3,duration:.9},.2)
+    .to("#r1",{autoAlpha:0,yPercent:-12,duration:1},1.1)
+    .fromTo("#r2",{autoAlpha:0,yPercent:12},{autoAlpha:1,yPercent:0,duration:1},1.1)
+    .to("#r3",{autoAlpha:1,duration:1.4},2.1)
     .to("#r2",{autoAlpha:0,yPercent:-12,duration:.8},3.8)
     .fromTo("#r3 .shape",{opacity:.55},{opacity:1,duration:1.2},3.4)
     .fromTo("#r3 .region text",{opacity:0},{opacity:1,duration:.8},3.8)
@@ -83,8 +84,8 @@ ROM.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r;
   var lastCur=-1,lastAct=-2;
   function update(t){
     paintBg(t);
-    const cur=t<1?0:t<4.2?1:2;
-    const act=t<.7?0:t>3.4?2:-1;
+    const cur=t<1.6?0:t<4.2?1:2;
+    const act=t<1?0:t>3.4?2:-1;
     if(cur!==lastCur){lastCur=cur;const R=REALMS[cur];
       document.getElementById("title").innerHTML=`Realm ${R.num} – ${R.name}<small>${R.sub}</small>`;
       [...hud.children].forEach((b,i)=>b.classList.toggle("cur",i===cur))}
