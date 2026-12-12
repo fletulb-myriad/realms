@@ -168,10 +168,10 @@ function moveCam(f,slide,instant){
 function ensureDetail(f){
   const id=f.g.id,list=f.g.detail||[];
   if(!list.length||f.svg.querySelector(`.detail[data-id="${id}"]`))return;
-  const [x0,y0,x1,y1]=f.sh.bbox,w=x1-x0+1,h=y1-y0+1;
+  const [x0,y0,x1,y1]=f.sh.fbox||f.sh.bbox,w=x1-x0+1,h=y1-y0+1; // gleicher Ausschnitt wie beim Zoom
   f.svg.querySelector(".clips").insertAdjacentHTML("beforeend",`<clipPath id="clip-${id}"><path d="${f.sh.d}" clip-rule="evenodd"/></clipPath>`);
   f.svg.querySelector(".details").insertAdjacentHTML("beforeend",
-    `<g class="detail" data-id="${id}" clip-path="url(#clip-${id})">${list.map(n=>`<image href="/maps/detail/${id}/${n}.webp" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="none"/>`).join("")}</g>`);
+    `<g class="detail" data-id="${id}" clip-path="url(#clip-${id})">${list.map(n=>`<image href="/maps/detail/${id}/${n.includes(".")?n:n+".webp"}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="none"/>`).join("")}</g>`);
 }
 function focusState(el){
   const ri=+el.dataset.r,k=+el.dataset.k,R=REALMS[ri],g=R.regions[k],sh=SHAPES[g.id];
